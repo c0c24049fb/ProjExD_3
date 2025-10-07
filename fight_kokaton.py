@@ -140,7 +140,18 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
-
+class Score:
+    def __init__(self):
+        self.score = 0
+        self.coler = (0, 0, 255)
+        self.fonto = pg.font.SysFont("hgp創英角ﾎﾟｯﾌﾟ体", 30)
+        self.img = self.fonto.render("スコア:", 0, self.coler)
+        self.rct = self.img.get_rect(center = (100,HEIGHT - 50))
+        
+    def update(self, screen: pg.Surface):
+        self.img = self.fonto.render(f"スコア:{self.score}",0, self.coler)
+        screen.blit(self.img, self.rct)
+        
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -155,6 +166,8 @@ def main():
     clock = pg.time.Clock()
     tmr = 0
 
+    score = Score()
+
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -163,6 +176,7 @@ def main():
                 # スペースキー押下でBeamクラスのインスタンス生成
                 beam = Beam(bird)            
         screen.blit(bg_img, [0, 0])
+
 
         if bomb is not None:
             if bird.rct.colliderect(bomb.rct):
@@ -181,6 +195,8 @@ def main():
                     # ビームと爆弾の衝突判定
                     beam, bombs[b] = None, None
                     bird.change_img(6, screen)
+                    score.score += 1
+                    pg.display.update()
         bombs = [bomb for bomb in bombs if bomb is not None]
 
         key_lst = pg.key.get_pressed()
@@ -189,6 +205,7 @@ def main():
             beam.update(screen)
         for bomb in bombs:   
              bomb.update(screen)
+        score.update(screen)
         pg.display.update()
         tmr += 1
         clock.tick(50)
