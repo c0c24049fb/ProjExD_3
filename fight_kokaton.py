@@ -140,13 +140,25 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
-
+class Score:
+    def __init__(self):
+        self.score = 0
+        self.coler = (0, 0, 255)
+        self.fonto = pg.font.SysFont("hgp創英角ﾎﾟｯﾌﾟ体", 30)
+        self.img = self.fonto.render("スコア:", 0, self.coler)#文字、色の設定
+        self.rct = self.img.get_rect(center = (100,HEIGHT - 50))#座標の設定
+        
+    def update(self, screen: pg.Surface):
+        self.img = self.fonto.render(f"スコア:{self.score}",0, self.coler)
+        screen.blit(self.img, self.rct)
+        
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     bombs = []#爆弾のからのりすと
+    beams = []
     for _ in range(NUM_OF_BOMBS):
         bomb = Bomb((255, 0, 0), 10)
         bombs.append(bomb)
@@ -155,14 +167,18 @@ def main():
     clock = pg.time.Clock()
     tmr = 0
 
+    score = Score()
+
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beam = Beam(bird)
+                beams.append(beam)            
         screen.blit(bg_img, [0, 0])
+
 
         if bomb is not None:
             if bird.rct.colliderect(bomb.rct):
@@ -180,7 +196,10 @@ def main():
                 if beam.rct.colliderect(bomb.rct):
                     # ビームと爆弾の衝突判定
                     beam, bombs[b] = None, None
+                    beam, beams[b] = None, None
                     bird.change_img(6, screen)
+                    score.score += 1 #スコア追加
+                    pg.display.update()
         bombs = [bomb for bomb in bombs if bomb is not None]
 
         key_lst = pg.key.get_pressed()
@@ -189,6 +208,7 @@ def main():
             beam.update(screen)
         for bomb in bombs:   
              bomb.update(screen)
+        score.update(screen)
         pg.display.update()
         tmr += 1
         clock.tick(50)
